@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#101322">
+    <meta name="description" content="Una ruleta de decisiones personalizable que guarda tus opciones solo en este dispositivo.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mi ruleta">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./icon-192.png">
+    <link rel="stylesheet" href="./styles.css">
+    <title>Mi ruleta — decisiones a tu manera</title>
+  </head>
+  <body data-theme="dark" data-ornament="✦">
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Mi ruleta, inicio">
+          <span class="brand-mark" aria-hidden="true">✳</span>
+          <span>mi<span class="brand-accent">ruleta</span></span>
+        </a>
+        <button id="back-to-gallery" class="topbar-back" type="button" hidden>← Mis ruletas</button>
+        <span class="local-badge"><span class="status-dot"></span> Solo en tu dispositivo</span>
+      </header>
+
+      <main>
+        <section id="gallery-view" class="gallery-view" aria-labelledby="gallery-title">
+          <div class="gallery-intro">
+            <p class="eyebrow">RULETAS PARA CADA MOMENTO</p>
+            <h1 id="gallery-title">Ruletas a elegir</h1>
+            <p>Continúa con la tuya o crea una nueva desde una plantilla. Cada ruleta conserva sus propios espacios y su Pity.</p>
+          </div>
+
+          <section class="gallery-section" aria-labelledby="saved-wheels-title">
+            <div class="gallery-section-heading">
+              <div>
+                <span class="section-kicker">TU COLECCIÓN</span>
+                <h2 id="saved-wheels-title">Mis ruletas</h2>
+              </div>
+              <button id="create-blank-wheel" class="new-wheel-button" type="button">＋ Nueva</button>
+            </div>
+            <div id="saved-wheel-list" class="wheel-gallery-grid"></div>
+          </section>
+
+          <section class="gallery-section" aria-labelledby="templates-title">
+            <div class="gallery-section-heading">
+              <div>
+                <span class="section-kicker">EMPIEZA EN UN TOQUE</span>
+                <h2 id="templates-title">Plantillas</h2>
+              </div>
+            </div>
+            <div id="wheel-template-list" class="wheel-gallery-grid"></div>
+          </section>
+
+          <p class="gallery-privacy"><span aria-hidden="true">◈</span> Tus ruletas y resultados se guardan solo en este dispositivo.</p>
+        </section>
+
+        <section id="wheel-editor-view" hidden>
+        <section class="intro" aria-labelledby="page-title">
+          <p id="active-wheel-kind" class="eyebrow">TÚ PONES LAS REGLAS</p>
+          <h1 id="page-title">¿Qué va a tocar?</h1>
+          <p class="intro-copy">Crea tu ruleta, ajusta cada probabilidad y deja que el azar decida.</p>
+        </section>
+
+        <section class="season-toolbar panel" aria-label="Estilo y sonidos">
+          <label class="season-picker" for="season-select">
+            <span class="season-label">AMBIENTE</span>
+            <select id="season-select">
+              <option value="dark">🌙 Nocturno</option>
+              <option value="christmas">🎄 Navidad</option>
+              <option value="halloween">🎃 Halloween</option>
+              <option value="autumn">🍂 Otoño</option>
+              <option value="spring">🌸 Primavera</option>
+              <option value="summer">☀️ Verano</option>
+              <option value="winter">❄️ Invierno</option>
+            </select>
+          </label>
+          <label class="mascot-picker" for="season-mascot-input">
+            <span class="season-label">PERSONAJE</span>
+            <input id="season-mascot-input" type="text" maxlength="8" autocomplete="off" aria-label="Personaje de la ruleta; déjalo vacío para usar el personaje de la estación">
+          </label>
+          <div class="season-caption">
+            <span id="season-ornament" aria-hidden="true">✦</span>
+            <span id="season-description">Noche violeta · giros misteriosos</span>
+          </div>
+          <button id="effect-toggle" class="sound-toggle effect-toggle" type="button" aria-pressed="true">
+            <span id="effect-icon" aria-hidden="true">✨</span>
+            <span id="effect-label">Efectos activados</span>
+          </button>
+          <button id="sound-toggle" class="sound-toggle" type="button" aria-pressed="true">
+            <span id="sound-icon" aria-hidden="true">♫</span>
+            <span id="sound-label">Sonidos activados</span>
+          </button>
+        </section>
+
+        <div class="workspace">
+          <section class="wheel-card panel" aria-label="Ruleta de decisiones">
+            <div class="wheel-heading">
+              <div>
+                <span class="section-kicker">TU RULETA</span>
+                <p id="wheel-summary" class="wheel-summary">6 espacios · probabilidades listas</p>
+              </div>
+              <span id="total-pill" class="total-pill is-valid">100%</span>
+            </div>
+
+            <div class="wheel-stage">
+              <div class="wheel-rim">
+                <canvas id="wheel" width="720" height="720" role="img" aria-label="Ruleta con seis espacios"></canvas>
+                <div id="seasonal-effects" class="seasonal-effects" aria-hidden="true"></div>
+                <span id="season-mascot" class="season-mascot" role="img" aria-label="Personaje de la estación"></span>
+                <span class="wheel-pointer" aria-hidden="true"></span>
+                <span class="wheel-hub" aria-hidden="true"><span>✳</span></span>
+              </div>
+            </div>
+
+            <div class="spin-actions">
+              <button id="spin-button" class="spin-button" type="button">
+                <span class="spin-icon" aria-hidden="true">↻</span>
+                <span>Tirada x1</span>
+              </button>
+              <button id="spin-ten-button" class="spin-ten-button" type="button">
+                <span aria-hidden="true">×10</span>
+                <span>Tirada x10</span>
+              </button>
+            </div>
+            <p id="wheel-hint" class="wheel-hint" aria-live="polite">Cada espacio tiene la probabilidad que elegiste.</p>
+
+            <div id="result-card" class="result-card" aria-live="polite" hidden>
+              <span id="result-label" class="result-label">RESULTADO</span>
+              <strong id="result-name"></strong>
+              <span id="result-chance" class="result-chance"></span>
+              <button id="next-button" class="next-spin-button" type="button">
+                <span aria-hidden="true">⏭</span>
+                Saltar · siguiente tirada
+              </button>
+            </div>
+          </section>
+
+          <section class="editor-card panel" aria-labelledby="editor-title">
+            <div class="editor-heading">
+              <div>
+                <span class="section-kicker">PERSONALIZA</span>
+                <h2 id="editor-title">Tus espacios</h2>
+              </div>
+              <span id="slot-count" class="slot-count">6 / 100</span>
+            </div>
+
+            <div class="probability-note">
+              <span class="note-icon" aria-hidden="true">i</span>
+              <p>Cada premio tiene su propia probabilidad por tirada. Lo que falta hasta <strong>100%</strong> es “Sin premio”; la suma de premios no puede superar 100%.</p>
+            </div>
+
+            <div id="options-list" class="options-list" aria-label="Espacios de la ruleta"></div>
+
+            <form id="add-option-form" class="add-form">
+              <label class="add-label" for="new-option-name">AGREGAR UN ESPACIO</label>
+              <div class="add-row">
+                <input id="new-option-name" name="name" type="text" maxlength="28" placeholder="Ej. Premio sorpresa" autocomplete="off" required>
+                <input id="new-option-color" name="color" type="color" value="#e87454" aria-label="Color del nuevo espacio">
+                <button class="add-button" type="submit" aria-label="Agregar espacio">+</button>
+              </div>
+              <p class="add-hint">El nuevo espacio empieza en 0%. Puedes dejar probabilidad restante para “Sin premio”.</p>
+            </form>
+
+            <section class="pity-settings" aria-labelledby="pity-title">
+              <div class="pity-heading">
+                <div>
+                  <span class="section-kicker">GACHAPÓN</span>
+                  <h3 id="pity-title">Sistema Pity</h3>
+                </div>
+                <label class="pity-toggle">
+                  <input id="pity-enabled" type="checkbox">
+                  <span>Activar</span>
+                </label>
+              </div>
+              <div class="pity-fields">
+                <label class="pity-field" for="pity-target">
+                  <span>Premio garantizado</span>
+                  <select id="pity-target"></select>
+                </label>
+                <label class="pity-field" for="pity-limit">
+                  <span>Garantía tras</span>
+                  <span class="pity-limit-input">
+                    <input id="pity-limit" type="number" min="1" max="9999" step="1" value="70" inputmode="numeric">
+                    <span>tiradas</span>
+                  </span>
+                </label>
+              </div>
+              <div class="pity-progress">
+                <div>
+                  <strong id="pity-count">Pity: 0 / 70</strong>
+                  <span id="pity-status">Modo gachapón desactivado.</span>
+                </div>
+                <button id="pity-reset" class="pity-reset" type="button">Reiniciar</button>
+              </div>
+            </section>
+          </section>
+        </div>
+
+        <footer class="footer-note">
+          <span aria-hidden="true">◈</span>
+          <p>Tu ruleta se guarda automáticamente en este dispositivo. No se envía ningún dato.</p>
+        </footer>
+        </section>
+      </main>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
