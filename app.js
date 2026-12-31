@@ -1092,10 +1092,8 @@
       ? getWheelMidpoint(winner.id, forcedTargetId)
       : getWheelMidpoint(null, null, true);
     const batchPull = isBatchRunning;
-    const reducedSpin = reducedMotion.matches;
-    const duration = reducedSpin
-      ? (batchPull ? 700 : 1200)
-      : (batchPull ? 1300 : 5400);
+    const reducedMotionActive = reducedMotion.matches;
+    const duration = batchPull ? 1300 : 5400;
     const transitionId = ++spinToken;
     isSpinning = true;
     resultCard.hidden = true;
@@ -1108,12 +1106,12 @@
     const targetRotation = ((1 - winnerMidpoint) * TAU) % TAU;
     const currentMod = ((rotation % TAU) + TAU) % TAU;
     const extraTurn = ((targetRotation - currentMod + TAU) % TAU);
-    const spins = reducedSpin ? 1 : batchPull ? 3 : 6;
+    const spins = batchPull ? 3 : 6;
     rotation += spins * TAU + extraTurn;
     canvas.style.setProperty(
       "transition-duration",
       `${duration}ms`,
-      reducedSpin ? "important" : "",
+      reducedMotionActive ? "important" : "",
     );
     canvas.style.transform = `rotate(${rotation}rad)`;
 
@@ -1152,14 +1150,10 @@
           : "No salió premio. Pulsa Saltar para hacer otra tirada.";
       if (continueBatch) window.setTimeout(runPull, 500);
     };
-    if (reducedSpin) {
-      window.setTimeout(finish, duration + 100);
-    } else {
-      canvas.addEventListener("transitionend", finish, { once: true });
-      window.setTimeout(() => {
-        if (transitionId === spinToken && isSpinning) finish();
-      }, duration + 600);
-    }
+    canvas.addEventListener("transitionend", finish, { once: true });
+    window.setTimeout(() => {
+      if (transitionId === spinToken && isSpinning) finish();
+    }, duration + 600);
   }
 
   list.addEventListener("input", (event) => {
